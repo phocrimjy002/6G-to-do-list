@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Learning Space</title>
+</head>
+
+<body>
+<h1 align="center">Student Learning Space</h1>
+
+<h2>
+    Here is a list of assignments you have yet to do.
+    To remove an assignment, type its name in the input box below.
+</h2>
+
+<p id="assignmentList"></p>
+
+<form onsubmit="return false;">
+    <input type="text" id="assignmentToRemove" placeholder="Assignment Name">
+    <button type="button" onclick="removeAssignment()">Remove Assignment</button>
+    <button type="button" onclick="resetAssignments()">Reset</button>
+</form>
+
+<script>
+    const DEFAULT_ASSIGNMENTS = [
+        "Math Homework",
+        "Science Worksheet",
+        "Chinese Homework",
+        "Anything To Bring?",
+        "English Homework"
+    ];
+
+    // Load from localStorage or use defaults
+    let assignments = JSON.parse(localStorage.getItem("assignments"))
+        ?? [...DEFAULT_ASSIGNMENTS];
+
+    let completedAssignments = Number(
+        localStorage.getItem("completedAssignments")
+    ) || 0;
+
+    function saveData() {
+        localStorage.setItem("assignments", JSON.stringify(assignments));
+        localStorage.setItem("completedAssignments", completedAssignments);
+    }
+
+    function updateDisplay() {
+        if (assignments.length > 0) {
+            document.getElementById("assignmentList").innerHTML =
+                "You've yet to complete these assignments: " +
+                assignments.join(", ");
+        } else {
+            document.getElementById("assignmentList").innerHTML =
+                "You have no assignments left to do! Great job!";
+            alert("Good job on completing your assignments!");
+        }
+    }
+
+    function removeAssignment() {
+        const input = document.getElementById("assignmentToRemove");
+        const assignmentToRemove = input.value.trim();
+
+        if (assignmentToRemove === "") return;
+
+        const before = assignments.length;
+        assignments = assignments.filter(a => a !== assignmentToRemove);
+
+        if (assignments.length < before) {
+            completedAssignments++;
+            saveData();
+        }
+
+        input.value = "";
+        updateDisplay();
+    }
+
+    function resetAssignments() {
+        assignments = [...DEFAULT_ASSIGNMENTS];
+        completedAssignments = 0;
+
+        saveData();
+        updateDisplay();
+    }
+
+    // Initial render
+    updateDisplay();
+</script>
+</body>
+</html>
